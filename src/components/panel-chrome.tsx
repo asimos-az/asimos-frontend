@@ -39,7 +39,7 @@ export function PanelChrome({ children }: { children: React.ReactNode }) {
       {/* Mobil və planşet */}
       <header className="bg-white lg:hidden">
         <div className="flex h-[68px] items-center justify-between px-[18px]">
-          <Logo href="/panel" />
+          <Logo />
           <button {...account} className="flex h-11 items-center w-36 gap-2 rounded-[10px] bg-sky px-[7px]">
             <Monogram {...mark} className="size-[34px] text-[15.3px]/[21px]" />
             <span className="text-[12px]/[17px] min-w-0 flex-1 truncate text-left font-semibold">{name}</span>
@@ -61,7 +61,7 @@ export function PanelChrome({ children }: { children: React.ReactNode }) {
       {/* Desktop */}
       <aside className="hidden w-[258px] shrink-0 bg-white lg:block">
         <div className="sticky top-0 flex flex-col items-start gap-3 p-6">
-          <Logo href="/panel" />
+          <Logo />
           <p className="text-[12px]/[17px] font-medium text-muted">İşəgötürən paneli</p>
           <nav aria-label="Panel menyusu" className="mt-[34px] flex w-full flex-col gap-3">
             {sections.map((s) => (
@@ -74,7 +74,6 @@ export function PanelChrome({ children }: { children: React.ReactNode }) {
           <div className="flex w-full flex-col items-start gap-3 text-[13px]/[18px] font-medium text-muted">
             <Divider />
             <a href="mailto:info@asimos.az" className="hover:text-blue">Yardım mərkəzi</a>
-            <Link href="/" className="hover:text-blue">← Sayta qayıt</Link>
           </div>
         </div>
       </aside>
@@ -112,7 +111,6 @@ export function PanelChrome({ children }: { children: React.ReactNode }) {
         <MenuItem href="/panel/profil" icon="account">Şirkət profili</MenuItem>
         <MenuItem href="/panel/tenzimlemeler" icon="settings">Hesab tənzimləmələri</MenuItem>
         <MenuItem href="/panel/cv-analiz" icon="briefcase">CV analiz mərkəzi</MenuItem>
-        <MenuItem href="/" icon="home">Sayta qayıt</MenuItem>
         <Divider />
         <MenuItem href="/isegoturen" icon="account" danger onClick={signOut}>Hesabdan çıx</MenuItem>
       </Overlay>

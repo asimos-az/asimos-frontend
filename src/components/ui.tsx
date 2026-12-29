@@ -13,10 +13,10 @@ export function Icon({ name, size }: { name: IconName; size: number }) {
   return <Image src={`/icons/${name}.svg`} alt="" width={size} height={size} className="shrink-0" />;
 }
 
-export function Logo({ href = "/", small }: { href?: string; small?: boolean }) {
+export function Logo({ small }: { small?: boolean }) {
   return (
     <Link
-      href={href}
+      href="/"
       className={cx(
         "font-display font-extrabold tracking-[-0.05em] text-navy",
         small ? "text-[28px]/[39px]" : "text-[28px]/[39px] lg:text-[34px]/[48px]",
