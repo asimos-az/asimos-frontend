@@ -38,12 +38,12 @@ function Header({ path }: { path: string }) {
         <span className="text-[13px]/[18px] font-medium whitespace-pre text-muted">AZ  ⌄</span>
         <Link href="/saxlanilanlar" aria-label="Saxlanılanlar"><Icon name="bookmark" size={22} /></Link>
         {signedIn
-          ? <Link href="/panel" aria-label="Kabinetim" title="Kabinetim" className="flex size-[46px] items-center justify-center rounded-full bg-sky transition-colors hover:bg-line"><Icon name="account" size={24} /></Link>
+          ? <Link href="/panel" aria-label="Kabinetim" title="Kabinetim" className="flex size-[46px] items-center justify-center rounded-full bg-sky transition-colors hover:bg-line"><Icon name="user" size={24} /></Link>
           : <ButtonLink href="/isegoturen" variant="secondary" className="w-[120px]">Daxil ol</ButtonLink>}
       </div>
       <div className="flex items-center gap-2 lg:hidden">
         {signedIn
-          ? <Link href="/panel" aria-label="Kabinetim" className="flex size-11 items-center justify-center rounded-full bg-sky"><Icon name="account" size={22} /></Link>
+          ? <Link href="/panel" aria-label="Kabinetim" className="flex size-11 items-center justify-center rounded-full bg-sky"><Icon name="user" size={22} /></Link>
           : <Link href="/isegoturen" className="flex h-11 items-center rounded-[10px] bg-sky px-3.5 text-[13px]/[18px] font-semibold text-navy">Daxil ol</Link>}
         <button type="button" aria-label="Menyunu aç" aria-haspopup="dialog" onClick={() => setOpen(true)} className="flex size-11 items-center justify-center rounded-[10px] border border-line bg-white">
           <Icon name="menu" size={22} />

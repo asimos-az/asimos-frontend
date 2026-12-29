@@ -6,7 +6,7 @@ import type { Tone } from "@/lib/data";
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 export type IconName =
-  | "account" | "bookmark" | "bookmark-filled" | "briefcase" | "home" | "location" | "menu" | "search" | "settings"
+  | "account" | "bookmark" | "bookmark-filled" | "briefcase" | "home" | "location" | "menu" | "search" | "settings" | "user"
   | "nav-grid" | "nav-briefcase" | "nav-users" | "nav-home" | "nav-settings";
 
 export function Icon({ name, size }: { name: IconName; size: number }) {
