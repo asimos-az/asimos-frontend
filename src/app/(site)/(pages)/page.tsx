@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AiSearchBox } from "@/components/ai-search-box";
-import { CityMap } from "@/components/city-map";
+import { HomeMap } from "@/components/job-maps";
 import { ButtonLink, cx, Icon, OfficePhoto } from "@/components/ui";
 import { VacancyCard } from "@/components/vacancy-card";
 import { categories, categoryHref, featuredJobs } from "@/lib/data";
@@ -73,7 +73,7 @@ export default function HomePage() {
           <p className="w-[475px] text-[16px]/[22px] text-muted">Məsafəni nəzərə al, yaxınlıqdakı iş yerlərini müqayisə et və gündəlik yoluna qənaət et.</p>
           <ButtonLink href="/xerite" className="w-[150px]">Xəritəni aç</ButtonLink>
         </div>
-        <CityMap className="h-[236px] w-auto! min-w-0 flex-1 shrink!" sizes="722px" />
+        <HomeMap className="h-[236px] w-auto! min-w-0 flex-1 shrink!" />
       </section>
     </div>
   );

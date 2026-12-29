@@ -38,6 +38,12 @@
   }
 }
 
+/* Xəritə mənbəyi (OpenStreetMap lisenziyası tələb edir). */
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+  line-height: 16px;
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;

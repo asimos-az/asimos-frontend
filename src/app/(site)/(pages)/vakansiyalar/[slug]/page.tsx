@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CityMap } from "@/components/city-map";
+import { JobMap } from "@/components/job-maps";
 import { SaveButton } from "@/components/save-button";
 import { ButtonLink, Chip, Divider, Fact, Monogram } from "@/components/ui";
 import { findCompany, findJob, jobs, type Job } from "@/lib/data";
@@ -53,7 +53,7 @@ function Compact({ job }: { job: Job }) {
           {job.requirementsShort.map((r) => <li key={r} className="text-[14px]/[20px] text-muted">{`• ${r}`}</li>)}
         </ul>
       </section>
-      <CityMap className="h-[200px]" withMarkers={false} sizes="100vw" />
+      <JobMap slug={job.slug} className="h-[200px]" />
       <ButtonLink href={applyHref(job)} className="w-full">Müraciət et</ButtonLink>
     </div>
   );
@@ -128,7 +128,7 @@ function Wide({ job }: { job: Job }) {
           <section className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-white p-5">
             <h2 className="font-display text-[20px]/[28px] font-bold">İş yeri</h2>
             <p className="text-[14px]/[20px] text-muted">{`${job.place} · ${job.distance}`}</p>
-            <CityMap className="h-[220px]" sizes="382px" />
+            <JobMap slug={job.slug} className="h-[220px]" />
             <ButtonLink href="/xerite" variant="secondary" className="w-full">Xəritədə bax</ButtonLink>
           </section>
         </aside>

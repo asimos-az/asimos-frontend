@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { cityPoints, districtPoints } from "@/lib/geo";
 import { CityMap } from "./city-map";
 import { SelectField, TextField } from "./form";
 import { Button, ButtonLink, Divider } from "./ui";
@@ -65,6 +66,7 @@ export function PostDetailsForm() {
 export function PostPlaceForm() {
   const router = useRouter();
   const [v, setV] = useState({ city: "Bakı", district: "Yasamal" });
+  const [pin, setPin] = useState(districtPoints.Yasamal);
   return (
     <form
       onSubmit={(e) => {
@@ -76,11 +78,12 @@ export function PostPlaceForm() {
       <label htmlFor="requirements" className="font-display text-[18px]/[25px] font-bold lg:text-[20px]/[28px]">Namizədə tələblər</label>
       <textarea id="requirements" name="requirements" placeholder="Təhsil, bacarıqlar və təcrübə tələbləri..." className="block h-[118px] w-full shrink-0 resize-none rounded-lg border border-line bg-white p-3 text-[13px]/[18px] placeholder:text-muted placeholder:opacity-100 lg:h-[120px] lg:rounded-[10px] lg:p-3.5 lg:text-[14px]/[20px]" />
       <div className="grid gap-[15px] md:grid-cols-2 md:gap-x-4 lg:gap-x-[18px]">
-        <SelectField label="Şəhər" value={v.city} onValue={(city) => setV({ ...v, city })} options={["Bakı", "Sumqayıt", "Gəncə"]} />
-        <SelectField label="Rayon" value={v.district} onValue={(district) => setV({ ...v, district })} options={["Yasamal", "Nərimanov", "Nəsimi", "Səbail", "Xətai"]} />
+        <SelectField label="Şəhər" value={v.city} onValue={(city) => { setV({ city, district: city === "Bakı" ? "Yasamal" : "" }); setPin(city === "Bakı" ? districtPoints.Yasamal : cityPoints[city]); }} options={["Bakı", "Sumqayıt", "Gəncə"]} />
+        <SelectField label="Rayon" value={v.district} placeholder={v.city === "Bakı" ? "Rayon seçin" : "Tələb olunmur"} onValue={(district) => { setV({ ...v, district }); setPin(districtPoints[district]); }} options={v.city === "Bakı" ? Object.keys(districtPoints) : []} />
       </div>
       <TextField label="Dəqiq ünvan" name="address" placeholder="Məsələn, İnşaatçılar prospekti" />
-      <CityMap className="h-[230px] lg:h-[300px]" withMarkers={false} sizes="(min-width: 1200px) 1070px, 100vw" />
+      <CityMap className="h-[230px] lg:h-[300px]" pin={pin} onPin={setPin} zoom={13.5} />
+      <input type="hidden" name="location" value={pin.map((n) => n.toFixed(6)).join(",")} />
       <div className="flex flex-col gap-[15px] lg:flex-row-reverse lg:justify-between">
         <Button type="submit" className="w-full lg:w-[178px]">Önizləməyə keç</Button>
         <ButtonLink href="/panel/vakansiyalar/yeni" variant="secondary" className="w-full lg:w-[120px]">← Geri</ButtonLink>
