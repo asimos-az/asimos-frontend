@@ -3,7 +3,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useEffectEvent, useState } from "react";
 import { api, ApiError, errorText, readAll, type Page } from "./api";
-import { SUPABASE_KEY, SUPABASE_URL } from "./config";
+import { SESSION_KEY, SUPABASE_KEY, SUPABASE_URL } from "./config";
 
 /**
  * Sessiyanın bitmə vaxtı cihazın öz saatına görə yazılır. Əks halda saatı səhv olan cihazda token həmişə
@@ -21,7 +21,7 @@ const storage = {
 
 let client: SupabaseClient | undefined;
 /** Yalnız brauzerdə: sessiya localStorage-da saxlanılır. */
-const supabase = () => (client ??= createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: "pkce", storage } }));
+const supabase = () => (client ??= createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: "pkce", storage, storageKey: SESSION_KEY } }));
 
 export const getSession = async () => (await supabase().auth.getSession()).data.session;
 /** Tam səhifə keçidi edir ki, əvvəlki hesabın məlumatı yaddaşda qalmasın. */

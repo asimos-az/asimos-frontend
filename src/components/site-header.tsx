@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
+import { useSignedIn } from "@/lib/signed-in";
 import { MenuItem } from "./menu-item";
 import { Overlay } from "./overlay";
 import { ButtonLink, cx, Divider, Icon, Logo } from "./ui";
@@ -21,6 +22,7 @@ const LiveTabs = () => <Tabs path={usePathname()} />;
 
 function Header({ path }: { path: string }) {
   const [open, setOpen] = useState(false);
+  const signedIn = useSignedIn();
   const current = nav.find((n) => n.href !== "/axtaris" && path.startsWith(n.href)) ?? nav[0];
   return (
     <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between bg-white px-[18px] lg:static lg:h-[82px] lg:px-[72px]">
@@ -35,13 +37,14 @@ function Header({ path }: { path: string }) {
       <div className="hidden items-center gap-[18px] lg:flex">
         <span className="text-[13px]/[18px] font-medium whitespace-pre text-muted">AZ  ⌄</span>
         <Link href="/saxlanilanlar" aria-label="Saxlanılanlar"><Icon name="bookmark" size={22} /></Link>
-        <ButtonLink href="/isegoturen" variant="secondary" className="w-[188px]">İşəgötürənlər üçün</ButtonLink>
+        {signedIn
+          ? <Link href="/panel" aria-label="Kabinetim" title="Kabinetim" className="flex size-[46px] items-center justify-center rounded-full bg-sky transition-colors hover:bg-line"><Icon name="account" size={24} /></Link>
+          : <ButtonLink href="/isegoturen" variant="secondary" className="w-[120px]">Daxil ol</ButtonLink>}
       </div>
       <div className="flex items-center gap-2 lg:hidden">
-        <Link href="/isegoturen" className="flex h-11 items-center gap-1.5 rounded-[10px] bg-sky px-2.5 text-[13px]/[18px] font-semibold text-navy">
-          <Icon name="account" size={20} />
-          <span>İşəgötürən<span className="hidden md:inline"> girişi</span></span>
-        </Link>
+        {signedIn
+          ? <Link href="/panel" aria-label="Kabinetim" className="flex size-11 items-center justify-center rounded-full bg-sky"><Icon name="account" size={22} /></Link>
+          : <Link href="/isegoturen" className="flex h-11 items-center rounded-[10px] bg-sky px-3.5 text-[13px]/[18px] font-semibold text-navy">Daxil ol</Link>}
         <button type="button" aria-label="Menyunu aç" aria-haspopup="dialog" onClick={() => setOpen(true)} className="flex size-11 items-center justify-center rounded-[10px] border border-line bg-white">
           <Icon name="menu" size={22} />
         </button>
@@ -64,9 +67,9 @@ function Header({ path }: { path: string }) {
         <MenuItem href="/mekan-icazesi" icon="location" note="Yaxındakı işləri tapmaq üçün">Məkan icazəsi</MenuItem>
         <Divider />
         <div className="flex w-full flex-col gap-2 rounded-xl bg-sky p-3.5">
-          <p className="text-[15px]/[21px] font-semibold text-navy">İşəgötürənlər üçün</p>
-          <p className="text-[13px]/[18px] text-muted">Elan yerləşdirmək və müraciətləri idarə etmək üçün hesabınıza daxil olun.</p>
-          <ButtonLink href="/isegoturen" className="leading-5!">İşəgötürən girişi</ButtonLink>
+          <p className="text-[15px]/[21px] font-semibold text-navy">{signedIn ? "Kabinetim" : "Hesabına daxil ol"}</p>
+          <p className="text-[13px]/[18px] text-muted">{signedIn ? "Elanlarını və müraciətləri idarə et." : "Elan yerləşdirmək və müraciətləri idarə etmək üçün."}</p>
+          <ButtonLink href={signedIn ? "/panel" : "/isegoturen"} className="leading-5!">{signedIn ? "Kabinetə keç" : "Daxil ol"}</ButtonLink>
         </div>
         <p className="text-[12px]/[17px] text-muted">İş axtarmaq üçün hesab lazım deyil.</p>
       </Overlay>

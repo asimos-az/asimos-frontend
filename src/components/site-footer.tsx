@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cx, Divider, Logo } from "./ui";
 
 const seeker = [["Vakansiyalar", "/axtaris"], ["Xəritədə axtar", "/xerite"], ["Şirkətlər", "/sirketler"]];
-const employer = [["İşəgötürən girişi", "/isegoturen"], ["Vakansiya yerləşdir", "/panel/vakansiyalar/yeni"]];
+const employer = [["Daxil ol", "/isegoturen"], ["Vakansiya yerləşdir", "/panel/vakansiyalar/yeni"]];
 const saved = ["Saxlanılanlar", "/saxlanilanlar"];
 
 function Column({ title, links, extra, className }: { title: string; links: string[][]; extra?: string[]; className?: string }) {

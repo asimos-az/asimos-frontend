@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { GoogleButton } from "@/components/google-button";
 import { ButtonLink, Divider, OfficePhoto } from "@/components/ui";
 
-export const metadata: Metadata = { title: "İşəgötürən girişi" };
+export const metadata: Metadata = { title: "Daxil ol" };
 
 export default function EmployerLoginPage() {
   return (
@@ -13,7 +13,7 @@ export default function EmployerLoginPage() {
         <OfficePhoto sizes="(min-width: 1200px) 556px, 100vw" className="h-[196px] rounded-xl md:h-[309.4px] lg:h-[360px] lg:rounded-2xl" />
       </section>
       <section className="flex flex-col items-start gap-4 lg:w-[604px] lg:gap-[18px] lg:p-[72px] lg:pr-[78px]">
-        <h1 className="font-display text-[27px]/[38px] font-bold lg:text-[34px]/[48px]">İşəgötürən girişi</h1>
+        <h1 className="font-display text-[27px]/[38px] font-bold lg:text-[34px]/[48px]">Daxil ol</h1>
         <p className="text-[14px]/[20px] text-muted lg:text-[15px]/[21px]">Şirkət hesabına Google ilə daxil ol.</p>
         <GoogleButton />
         <p className="hidden text-[13px]/[18px] text-muted lg:block">Google hesabını seçdikdən sonra profilini tamamla.</p>
