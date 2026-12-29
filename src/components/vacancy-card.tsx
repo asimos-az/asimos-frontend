@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Job } from "@/lib/data";
+import type { Job } from "@/lib/api";
 import { SaveButton } from "./save-button";
 import { ButtonLink, Chip, cx, Icon, Monogram } from "./ui";
 
@@ -24,7 +24,7 @@ export function VacancyCard({ job, sample }: { job: Job; sample?: boolean }) {
       <p className="text-[18px]/[25px] font-bold text-blue">{job.salary}</p>
       <p className="flex items-center gap-[5px] text-[12px]/[17px] font-medium text-muted">
         <Icon name="location" size={16} />
-        <span>{`${job.place} · ${job.distance}`}</span>
+        <span>{[job.place, job.distance].filter(Boolean).join(" · ")}</span>
       </p>
       <div className="flex gap-[7px]">
         <Chip>{job.mode}</Chip>
@@ -35,7 +35,7 @@ export function VacancyCard({ job, sample }: { job: Job; sample?: boolean }) {
 }
 
 /** Söhbət daxilində nəticə kartı. */
-export function ChatVacancyCard({ job }: { job: Job }) {
+export function ChatVacancyCard({ job, why }: { job: Job; why?: string }) {
   const tag = "inline-flex h-[27px] items-center rounded-[7px] px-2 text-[12px]/[17px] font-medium";
   return (
     <article className="flex w-full min-w-0 flex-col gap-2.5 rounded-[14px] border border-line bg-white p-[15px]">
@@ -53,13 +53,13 @@ export function ChatVacancyCard({ job }: { job: Job }) {
       <p className="text-[18px]/[26px] font-bold text-blue">{job.salary}</p>
       <p className="flex items-center gap-1.5 text-[12px]/[17px] font-medium text-muted">
         <Icon name="location" size={16} />
-        <span>{`${job.place} · ${job.distance}`}</span>
+        <span>{[job.place, job.distance].filter(Boolean).join(" · ")}</span>
       </p>
       <div className="flex gap-1.5">
         <span className={cx(tag, "bg-sky text-blue")}>{job.mode}</span>
         <span className={cx(tag, "bg-gray text-muted")}>{job.experience}</span>
       </div>
-      {job.why && <p className="rounded-lg bg-warm p-[9px] text-[12px]/[17px] font-medium text-navy">{job.why}</p>}
+      {why && <p className="rounded-lg bg-warm p-[9px] text-[12px]/[17px] font-medium text-navy">{why}</p>}
       <ButtonLink href={`/vakansiyalar/${job.slug}`} variant="chat" size="sm" className="h-[42px]">Elana bax</ButtonLink>
     </article>
   );
@@ -74,7 +74,7 @@ export function VacancyRow({ job }: { job: Job }) {
         <h3 className="font-display text-[19px]/[27px] font-bold">
           <Link href={`/vakansiyalar/${job.slug}`} className="after:absolute after:inset-0">{job.title}</Link>
         </h3>
-        <p className="text-[13px]/[18px] font-medium whitespace-pre-wrap text-muted">{`${job.company}  ·  ${job.place}  ·  ${job.distance}`}</p>
+        <p className="text-[13px]/[18px] font-medium whitespace-pre-wrap text-muted">{[job.company, job.place, job.distance].filter(Boolean).join("  ·  ")}</p>
         <div className="flex gap-2">
           <Chip>{job.mode}</Chip>
           <Chip>{job.experience}</Chip>

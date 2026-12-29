@@ -1,25 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { posts, type PostStatus } from "@/lib/data";
+import { getOwnJobs, jobStatusLabel, useLoad } from "@/lib/session";
 import { SearchField } from "./company-directory";
-import { PanelPage, Status } from "./panel-ui";
-import { PostTable } from "./post-list";
+import { LoadError, Loading } from "./load-state";
+import { PanelPage } from "./panel-ui";
+import { PostCard, PostTable } from "./post-list";
 import { ButtonLink, Chip, PageTitle } from "./ui";
 
-type Filter = PostStatus | "Hamısı";
-const filters: { value: Filter; count: number }[] = [
-  { value: "Hamısı", count: 12 },
-  { value: "Aktiv", count: 8 },
-  { value: "Gözləmədə", count: 2 },
-  { value: "Bağlı", count: 2 },
-];
+type Filter = (typeof jobStatusLabel)[keyof typeof jobStatusLabel] | "Hamısı";
+const filters: Filter[] = ["Hamısı", "Aktiv", "Gözləmədə", "Bağlı"];
 
 export function PostManager() {
+  const { data: posts, error, reload } = useLoad("posts", getOwnJobs);
   const [filter, setFilter] = useState<Filter>("Hamısı");
   const [query, setQuery] = useState("");
   const q = query.trim().toLocaleLowerCase("az");
-  const list = posts.filter((p) => (filter === "Hamısı" || p.status === filter) && p.title.toLocaleLowerCase("az").includes(q));
+  const list = (posts ?? []).filter((p) => (filter === "Hamısı" || jobStatusLabel[p.status] === filter) && p.title.toLocaleLowerCase("az").includes(q));
   return (
     <PanelPage>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -29,8 +26,8 @@ export function PostManager() {
       </div>
       <div role="group" aria-label="Status" className="flex gap-1.5 lg:gap-2.5">
         {filters.map((f) => (
-          <button key={f.value} type="button" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)} className="rounded-full">
-            <Chip active={filter === f.value}><span>{f.value}<span className="hidden lg:inline"> ({f.count})</span></span></Chip>
+          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="rounded-full">
+            <Chip active={filter === f}><span>{f}{posts && <span className="hidden lg:inline"> ({f === "Hamısı" ? posts.length : posts.filter((p) => jobStatusLabel[p.status] === f).length})</span>}</span></Chip>
           </button>
         ))}
       </div>
@@ -38,18 +35,14 @@ export function PostManager() {
         <SearchField value={query} onChange={setQuery} placeholder="Vakansiya adı ilə axtar" />
         <FilterSelect label="Status" value={filter === "Hamısı" ? "" : filter} options={["Aktiv", "Gözləmədə", "Bağlı"]} onChange={(v) => setFilter((v || "Hamısı") as Filter)} className="hidden w-[228px] lg:flex" />
       </div>
-      <PostTable items={list} />
-      {list.map((p) => (
-        <article key={p.title} className="flex flex-col items-start gap-2.5 rounded-[14px] border border-line bg-white p-4 lg:hidden">
-          <div className="flex w-full items-center justify-between">
-            <h2 className="font-display text-[17px]/[24px] font-bold">{p.title}</h2>
-            <Status value={p.status} />
-          </div>
-          <p className="flex gap-[15px] text-[13px]/[18px] font-medium text-muted"><span>{p.applications} müraciət</span><span>{p.views} baxış</span></p>
-          <ButtonLink href={p.status === "Bağlı" ? "/panel/vakansiyalar/yeni/onizleme" : "/panel/vakansiyalar/yeni"} variant="secondary" className="w-full">{p.status === "Bağlı" ? "Elana bax" : "Redaktə et"}</ButtonLink>
-        </article>
-      ))}
-      <p aria-live="polite" className="hidden text-[13px]/[18px] text-muted lg:block">{list.length} nəticə göstərilir</p>
+      {error ? <LoadError message={error} onRetry={reload} /> : !posts ? <Loading /> : (
+        <>
+          {list.length > 0 && <PostTable items={list} />}
+          {list.map((p) => <PostCard key={p.id} job={p} />)}
+          {!posts.length && <p className="text-[14px]/[20px] text-muted">Hələ vakansiya yoxdur. İlk elanını yerləşdir.</p>}
+          <p aria-live="polite" className="hidden text-[13px]/[18px] text-muted lg:block">{list.length} nəticə göstərilir</p>
+        </>
+      )}
     </PanelPage>
   );
 }

@@ -5,8 +5,6 @@ import { useSyncExternalStore } from "react";
 const KEY = "asimos:saved";
 const EVENT = "asimos:saved-change";
 const NONE: string[] = [];
-/** İlk ziyarətdə "Saxlanılanlar" səhifəsində göstərilən nümunə elanlar (Figma 15). */
-const SAMPLE = ["frontend-developer", "maliyye-analitiki", "ui-ux-designer"];
 
 let cache: { raw: string | null; value: string[] | null } = { raw: null, value: null };
 
@@ -37,9 +35,8 @@ function subscribe(cb: () => void) {
   };
 }
 
-export function useSavedJobs({ sample = false } = {}) {
-  const fallback = sample ? SAMPLE : NONE;
-  const saved = useSyncExternalStore(subscribe, () => read() ?? fallback, () => fallback);
+export function useSavedJobs() {
+  const saved = useSyncExternalStore(subscribe, () => read() ?? NONE, () => NONE);
   const toggle = (slug: string) => {
     const next = saved.includes(slug) ? saved.filter((s) => s !== slug) : [...saved, slug];
     const raw = JSON.stringify(next);

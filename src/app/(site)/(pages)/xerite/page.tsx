@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { NearbyJobs } from "@/components/job-maps";
+import { Loading } from "@/components/load-state";
 import { ButtonLink } from "@/components/ui";
+import { getNearJobs } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Yaxınlıqdakı işlər" };
+
+async function Nearby() {
+  await connection();
+  return <NearbyJobs jobs={await getNearJobs()} />;
+}
 
 export default function MapPage() {
   return (
@@ -17,7 +26,7 @@ export default function MapPage() {
         </div>
         <ButtonLink href="/axtaris" size="sm" className="h-11 w-full md:w-[190px]">AI axtarışına keç</ButtonLink>
       </section>
-      <NearbyJobs />
+      <Suspense fallback={<Loading className="min-h-[420px]" />}><Nearby /></Suspense>
     </div>
   );
 }

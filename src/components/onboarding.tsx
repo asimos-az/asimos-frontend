@@ -2,18 +2,52 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ApiError, errorText } from "@/lib/api";
 import { allFields, filledCount, type CompanyValues } from "@/lib/company-form";
+import { getOwnCompany, getSession, me, useLoad } from "@/lib/session";
 import { CompanyForm, Notice } from "./company-form";
+import { LoadError, Loading } from "./load-state";
 import { Button, cx } from "./ui";
 
+/** Google-dan qayıdan istifadəçi: profili tamdırsa panelə, girişi yoxdursa giriş səhifəsinə keçir. */
 export function Onboarding() {
+  const router = useRouter();
+  const { data, error, reload } = useLoad("onboarding", async () => ((await getSession()) ? ((await getOwnCompany())?.complete ? "/panel" : "form") : "/isegoturen"), {
+    onFresh: (next) => {
+      if (next !== "form") router.replace(next);
+    },
+  });
+  if (data === "form") return <ProfileForm />;
+  return error ? <div className="p-[18px] lg:px-[72px]"><LoadError message={error} onRetry={reload} /></div> : <Loading className="min-h-[60dvh]" />;
+}
+
+function ProfileForm() {
   const router = useRouter();
   const [values, setValues] = useState<CompanyValues>({});
   const [tried, setTried] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
   const total = allFields.length;
   const filled = filledCount(values);
   const done = filled === total;
   const percent = Math.round((filled / total) * 100);
+
+  const submit = async () => {
+    setTried(true);
+    if (!done) return window.scrollTo({ top: 0, behavior: "smooth" });
+    setBusy(true);
+    setProblem("");
+    try {
+      await me("/company", "PUT", values);
+      router.push("/panel");
+    } catch (e) {
+      if (e instanceof ApiError) setErrors(e.fields);
+      setProblem(e instanceof ApiError && Object.keys(e.fields).length ? "Qeyd olunan xanaları düzəldin." : errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <main className="flex flex-col gap-4 p-[18px] lg:gap-5 lg:px-[72px] lg:pt-8 lg:pb-10">
@@ -52,14 +86,19 @@ export function Onboarding() {
         <CompanyForm
           className="lg:flex-1"
           values={values}
-          onChange={(k, v) => setValues((s) => ({ ...s, [k]: v }))}
-          showErrors={tried}
-          onSubmit={() => {
-            setTried(true);
-            if (done) router.push("/panel");
-            else window.scrollTo({ top: 0, behavior: "smooth" });
+          onChange={(k, v) => {
+            setValues((s) => ({ ...s, [k]: v }));
+            setErrors((s) => ({ ...s, [k]: "" }));
           }}
-          actions={<Button type="submit" className="w-full lg:w-60">Profili tamamla və saxla</Button>}
+          errors={errors}
+          showErrors={tried}
+          onSubmit={submit}
+          actions={
+            <>
+              {problem && <p role="alert" className="self-center text-[13px]/[18px] text-danger">{problem}</p>}
+              <Button type="submit" disabled={busy} className="w-full lg:w-60">{busy ? "Saxlanılır…" : "Profili tamamla və saxla"}</Button>
+            </>
+          }
         />
       </div>
     </main>

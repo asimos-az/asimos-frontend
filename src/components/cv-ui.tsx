@@ -22,6 +22,9 @@ export const EvidenceBadge = ({ tone, children }: { tone: keyof typeof badge; ch
   <span className={cx("inline-flex h-[29px] items-center self-start rounded-lg px-2.5 text-[12px]/[17px] font-semibold whitespace-nowrap", badge[tone])}>{children}</span>
 );
 
+/** Analiz xidməti qurulana qədər bu bölmədəki namizədlər nümunədir. */
+export const CvSample = () => <CvNotice warm title="Nümunə görünüş">CV analizi hələ aktiv deyil. Bu bölmədəki namizədlər və nəticələr nümunədir, sizin müraciətləriniz deyil.</CvNotice>;
+
 export function CvNotice({ title, warm, children }: { title: string; warm?: boolean; children: ReactNode }) {
   return (
     <section className={cx("flex flex-col gap-[5px] rounded-xl p-3.5", warm ? "bg-peach" : "bg-sky")}>

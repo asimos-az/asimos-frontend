@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Loading } from "@/components/load-state";
 import { ButtonLink } from "@/components/ui";
-import { findJob, jobs } from "@/lib/data";
+import { getJob } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Müraciətin göndərildi" };
-export const generateStaticParams = () => jobs.map(({ slug }) => ({ slug }));
 
-export default async function SuccessPage({ params }: PageProps<"/vakansiyalar/[slug]/muraciet/ugurlu">) {
-  const job = findJob((await params).slug);
+export default function SuccessPage({ params }: PageProps<"/vakansiyalar/[slug]/muraciet/ugurlu">) {
+  return <Suspense fallback={<Loading className="min-h-[60dvh]" />}><Success params={params} /></Suspense>;
+}
+
+async function Success({ params }: Pick<PageProps<"/vakansiyalar/[slug]/muraciet/ugurlu">, "params">) {
+  const job = await getJob((await params).slug);
   if (!job) notFound();
   return (
     <div className="flex min-h-[730px] items-center justify-center p-6 lg:min-h-[680px] lg:p-[72px]">

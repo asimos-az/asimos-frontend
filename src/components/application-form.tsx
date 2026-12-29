@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { api, ApiError, errorText } from "@/lib/api";
 import { TextField } from "./form";
 import { Button } from "./ui";
 
@@ -12,35 +13,47 @@ export function ApplicationForm({ slug }: { slug: string }) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [errors, setErrors] = useState<{ file?: string; consent?: string }>({});
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [sending, setSending] = useState(false);
 
   const pick = (f?: File) => {
     if (!f) return;
     const problem = !TYPES.test(f.name) ? "Yalnız PDF, DOC və ya DOCX faylı seçin." : f.size > MAX ? "Fayl 10 MB-dan böyükdür." : undefined;
     setFile(problem ? null : f);
-    setErrors((e) => ({ ...e, file: problem }));
+    setErrors((e) => ({ ...e, cv: problem }));
   };
 
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
+        if (sending) return;
         const data = new FormData(e.currentTarget);
         const next = {
-          file: file ? undefined : "CV faylını əlavə edin.",
+          cv: file ? undefined : "CV faylını əlavə edin.",
           consent: data.get("consent") ? undefined : "Davam etmək üçün razılıq lazımdır.",
         };
         setErrors(next);
-        // TODO: backend hazır olanda məlumatlar burada göndəriləcək.
-        if (!next.file && !next.consent) router.push(`/vakansiyalar/${slug}/muraciet/ugurlu`);
+        if (!file || next.consent) return;
+        data.set("cv", file);
+        setSending(true);
+        try {
+          await api(`/jobs/${slug}/applications`, { method: "POST", body: data });
+          router.push(`/vakansiyalar/${slug}/muraciet/ugurlu`);
+        } catch (err) {
+          const fields = err instanceof ApiError ? err.fields : {};
+          setErrors(Object.keys(fields).length ? fields : { form: errorText(err) });
+        } finally {
+          setSending(false);
+        }
       }}
       className="flex min-w-0 flex-col items-start gap-[13px] rounded-[14px] border border-line bg-white p-4 lg:flex-1 lg:gap-5 lg:rounded-2xl lg:p-7"
     >
       <div className="grid w-full gap-[13px] md:grid-cols-2 md:gap-x-4 lg:gap-x-[18px] lg:gap-y-5">
-        <TextField label="Ad" name="name" placeholder="Adınızı daxil edin" autoComplete="given-name" required />
-        <TextField label="Soyad" name="surname" placeholder="Soyadınızı daxil edin" autoComplete="family-name" required />
-        <TextField label="E-poçt" name="email" type="email" placeholder="ad@example.com" autoComplete="email" required />
-        <TextField label="Telefon" name="phone" type="tel" placeholder="+994 __ ___ __ __" autoComplete="tel" required />
+        <TextField label="Ad" name="name" placeholder="Adınızı daxil edin" autoComplete="given-name" maxLength={80} error={errors.name} required />
+        <TextField label="Soyad" name="surname" placeholder="Soyadınızı daxil edin" autoComplete="family-name" maxLength={80} error={errors.surname} required />
+        <TextField label="E-poçt" name="email" type="email" placeholder="ad@example.com" autoComplete="email" maxLength={200} error={errors.email} required />
+        <TextField label="Telefon" name="phone" type="tel" placeholder="+994 __ ___ __ __" autoComplete="tel" maxLength={30} error={errors.phone} required />
       </div>
       <h2 className="text-[14px]/[20px] font-semibold">CV / Resume</h2>
       <div
@@ -58,10 +71,10 @@ export function ApplicationForm({ slug }: { slug: string }) {
         <input ref={fileInput} type="file" accept=".pdf,.doc,.docx" aria-label="CV faylı" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
         <Button variant="secondary" className="w-[162px] lg:w-[132px]" onClick={() => fileInput.current?.click()}>Fayl seç</Button>
       </div>
-      {errors.file && <p role="alert" className="text-[13px]/[18px] text-field-error">{errors.file}</p>}
+      {errors.cv && <p role="alert" className="text-[13px]/[18px] text-field-error">{errors.cv}</p>}
       <label htmlFor="motivation" className="text-[13px]/[18px] font-semibold lg:text-[14px]/[20px]">Motivasiya məktubu (istəyə bağlı)</label>
       <div className="relative w-full">
-        <textarea id="motivation" name="motivation" placeholder=" " className="peer block h-24 w-full resize-none rounded-lg border border-line bg-white p-2.5 text-[13px]/[18px] lg:h-[120px] lg:rounded-[10px] lg:p-3.5 lg:text-[14px]/[20px]" />
+        <textarea id="motivation" name="letter" maxLength={3000} placeholder=" " className="peer block h-24 w-full resize-none rounded-lg border border-line bg-white p-2.5 text-[13px]/[18px] lg:h-[120px] lg:rounded-[10px] lg:p-3.5 lg:text-[14px]/[20px]" />
         <p aria-hidden className="pointer-events-none absolute top-[11px] left-[11px] hidden text-[13px]/[18px] text-muted peer-placeholder-shown:block lg:top-[15px] lg:left-[15px] lg:text-[14px]/[20px]">
           <span className="lg:hidden">Qısa məlumat yazın...</span>
           <span className="hidden lg:inline">Niyə bu vakansiya ilə maraqlandığınızı qısaca yazın...</span>
@@ -73,7 +86,8 @@ export function ApplicationForm({ slug }: { slug: string }) {
         <span>Məlumatlarımın işəgötürənə göndərilməsinə razıyam.</span>
       </label>
       {errors.consent && <p role="alert" className="text-[13px]/[18px] text-field-error">{errors.consent}</p>}
-      <Button type="submit" className="w-full">Müraciəti göndər</Button>
+      {(errors.form ?? errors.letter) && <p role="alert" className="text-[13px]/[18px] text-field-error">{errors.form ?? errors.letter}</p>}
+      <Button type="submit" disabled={sending} className="w-full">{sending ? "Göndərilir…" : "Müraciəti göndər"}</Button>
     </form>
   );
 }

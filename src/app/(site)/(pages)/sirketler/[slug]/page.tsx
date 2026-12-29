@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Loading } from "@/components/load-state";
 import { ButtonLink, Divider, Fact, Monogram, OfficePhoto } from "@/components/ui";
 import { VacancyCard, VacancyRow } from "@/components/vacancy-card";
-import { companies, companyJobs, findCompany } from "@/lib/data";
-
-export const generateStaticParams = () => companies.map(({ slug }) => ({ slug }));
+import { getCompany } from "@/lib/api";
 
 export async function generateMetadata({ params }: PageProps<"/sirketler/[slug]">): Promise<Metadata> {
-  const c = findCompany((await params).slug);
+  const c = await getCompany((await params).slug);
   return c ? { title: c.name, description: c.tagline } : {};
 }
 
-export default async function CompanyPage({ params }: PageProps<"/sirketler/[slug]">) {
-  const c = findCompany((await params).slug);
+export default function CompanyPage({ params }: PageProps<"/sirketler/[slug]">) {
+  return <Suspense fallback={<Loading className="min-h-[60dvh]" />}><Profile params={params} /></Suspense>;
+}
+
+async function Profile({ params }: Pick<PageProps<"/sirketler/[slug]">, "params">) {
+  const c = await getCompany((await params).slug);
   if (!c) notFound();
-  const open = companyJobs(c.slug);
+  const open = c.jobs;
   return (
     <div className="flex flex-col gap-4 p-[18px] lg:gap-6 lg:px-[72px] lg:pt-[30px] lg:pb-[72px]">
       <Link href="/sirketler" className="self-start text-[13px]/[18px] font-semibold text-blue lg:hidden">← Şirkətlər</Link>
@@ -34,7 +38,7 @@ export default async function CompanyPage({ params }: PageProps<"/sirketler/[slu
       <div className="flex flex-col rounded-[14px] border border-line bg-white p-[18px] max-lg:gap-3 lg:flex-row lg:items-start lg:gap-6 lg:border-0 lg:bg-transparent lg:p-0">
         <section className="flex flex-col gap-3 lg:min-w-0 lg:flex-1 lg:gap-4 lg:rounded-2xl lg:border lg:border-line lg:bg-white lg:p-[26px]">
           <h2 className="font-display text-[20px]/[28px] font-bold lg:text-[24px]/[34px]">Şirkət haqqında</h2>
-          <p className="text-[14px]/[20px] text-muted lg:hidden">{c.aboutShort}</p>
+          <p className="text-[14px]/[20px] text-muted lg:hidden">{c.about}</p>
           <p className="hidden text-[15px]/[21px] text-muted lg:block">{c.about}</p>
         </section>
         <div className="lg:hidden"><Divider /></div>
@@ -42,11 +46,12 @@ export default async function CompanyPage({ params }: PageProps<"/sirketler/[slu
           <Fact label="Fəaliyyət sahəsi" value={c.sector} />
           <Fact label="Komanda" value={c.teamPeople} />
           <Fact label="Məkan" value={c.place} />
-          <div className="hidden lg:block"><Fact label="Vebsayt" value={c.website} /></div>
+          {c.website && <div className="hidden lg:block"><Fact label="Vebsayt" value={c.website} /></div>}
         </dl>
       </div>
 
       <h2 id="vakansiyalar" className="scroll-mt-20 font-display text-[20px]/[28px] font-bold lg:text-[30px]/[42px]">Açıq vakansiyalar</h2>
+      {!open.length && <p className="text-[14px]/[20px] text-muted">Hazırda açıq vakansiya yoxdur.</p>}
       <ul className="grid gap-4 md:grid-cols-[repeat(auto-fill,354px)] lg:hidden">
         {open.map((j) => <li key={j.slug} className="flex"><VacancyCard job={j} /></li>)}
       </ul>

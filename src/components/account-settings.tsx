@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { errorText } from "@/lib/api";
+import { me, type OwnCompany } from "@/lib/session";
 import { TextField } from "./form";
+import { usePanel } from "./panel-context";
 import { Button, cx, Divider } from "./ui";
 
 const options = [
@@ -10,21 +13,38 @@ const options = [
 ];
 
 export function AccountSettings() {
-  const [on, setOn] = useState<Record<string, boolean>>({ application: true, post: true });
+  const { company, email, setCompany } = usePanel();
+  const [on, setOn] = useState<Record<string, boolean>>({ application: company.notifyApplications, post: company.notifyPosts });
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        setSaved(true);
+        if (busy) return;
+        const person = String(new FormData(e.currentTarget).get("name") ?? "").trim();
+        setBusy(true);
+        setProblem("");
+        try {
+          const saved = person === company.person ? company : (await me<{ company: OwnCompany }>("/company", "PUT", { ...company, person })).company;
+          const notify = { notifyApplications: on.application, notifyPosts: on.post };
+          await me("/settings", "PATCH", notify);
+          setCompany({ ...saved, ...notify });
+          setSaved(true);
+        } catch (err) {
+          setProblem(errorText(err));
+        } finally {
+          setBusy(false);
+        }
       }}
       onChange={() => setSaved(false)}
       className="flex flex-col gap-4 rounded-[14px] border border-line bg-white p-4 lg:gap-5 lg:rounded-2xl lg:p-[26px]"
     >
       <h2 className="font-display text-[20px]/[28px] font-bold lg:text-[22px]/[31px]">Hesab məlumatları</h2>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1 lg:gap-5">
-        <TextField label="Ad və soyad" name="name" defaultValue="Nexa Studio HR" />
-        <TextField label="Google hesabı" name="email" type="email" defaultValue="hr@nexastudio.az" readOnly />
+        <TextField label="Ad və soyad" name="name" defaultValue={company.person} minLength={2} maxLength={120} required />
+        <TextField label="Google hesabı" name="email" type="email" defaultValue={email} readOnly />
       </div>
       <Divider />
       <h2 className="font-display text-[18px]/[25px] font-bold lg:text-[20px]/[28px]">E-poçt bildirişləri</h2>
@@ -49,7 +69,8 @@ export function AccountSettings() {
           </button>
         </div>
       ))}
-      <Button type="submit" className="w-full lg:w-[210px]">{saved ? "Saxlanıldı ✓" : "Dəyişiklikləri saxla"}</Button>
+      {problem && <p role="alert" className="text-[13px]/[18px] text-danger">{problem}</p>}
+      <Button type="submit" disabled={busy} className="w-full lg:w-[210px]">{busy ? "Saxlanılır…" : saved ? "Saxlanıldı ✓" : "Dəyişiklikləri saxla"}</Button>
     </form>
   );
 }

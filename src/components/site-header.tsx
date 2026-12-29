@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { MenuItem } from "./menu-item";
 import { Overlay } from "./overlay";
 import { ButtonLink, cx, Divider, Icon, Logo } from "./ui";
@@ -13,8 +13,13 @@ const nav = [
   { href: "/sirketler", label: "Şirkətlər" },
 ];
 
-export function SiteHeader() {
-  const path = usePathname();
+/** Dinamik ünvanlarda yol yalnız sorğu zamanı bilinir: menyu dərhal, aktiv bənd isə sonra görünür. */
+export const SiteHeader = () => <Suspense fallback={<Header path="" />}><LiveHeader /></Suspense>;
+export const MobileNav = () => <Suspense fallback={<Tabs path="" />}><LiveTabs /></Suspense>;
+const LiveHeader = () => <Header path={usePathname()} />;
+const LiveTabs = () => <Tabs path={usePathname()} />;
+
+function Header({ path }: { path: string }) {
   const [open, setOpen] = useState(false);
   const current = nav.find((n) => n.href !== "/axtaris" && path.startsWith(n.href)) ?? nav[0];
   return (
@@ -69,8 +74,7 @@ export function SiteHeader() {
   );
 }
 
-export function MobileNav() {
-  const path = usePathname();
+function Tabs({ path }: { path: string }) {
   const searching = path === "/" || path.startsWith("/axtaris") || path.startsWith("/vakansiyalar");
   const tabs = [
     { href: "/axtaris", label: "Axtar", icon: "search", on: searching },

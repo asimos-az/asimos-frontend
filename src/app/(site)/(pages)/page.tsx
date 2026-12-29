@@ -1,11 +1,50 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { AiSearchBox } from "@/components/ai-search-box";
 import { HomeMap } from "@/components/job-maps";
+import { Loading } from "@/components/load-state";
 import { ButtonLink, cx, Icon, OfficePhoto } from "@/components/ui";
 import { VacancyCard } from "@/components/vacancy-card";
-import { categories, categoryHref, featuredJobs } from "@/lib/data";
+import { getCategoryCounts, getNearJobs } from "@/lib/api";
+import { categories, categoryHref } from "@/lib/data";
+
+/** API cavab verməsə, səhifənin qalan hissəsi yenə açılır. */
+async function safe<T>(read: () => Promise<T>) {
+  await connection();
+  return read().catch((e) => {
+    console.error("API", e);
+    return null;
+  });
+}
+
+async function CategoryCount({ name, counts }: { name: string; counts: Promise<Record<string, number> | null> }) {
+  const all = await counts;
+  return all ? `${all[name] ?? 0} vakansiya` : "Vakansiyalara bax";
+}
+
+const Note = ({ children }: { children: string }) => <p className="rounded-2xl border border-line bg-white p-5 text-[14px]/[20px] text-muted">{children}</p>;
+
+async function Featured() {
+  const jobs = await safe(getNearJobs);
+  if (!jobs) return <Note>Elanlar yüklənmədi. Səhifəni bir az sonra yenilə.</Note>;
+  if (!jobs.length) return <Note>Hələ aktiv elan yoxdur. Yeni elanlar burada görünəcək.</Note>;
+  return (
+    <ul className="grid gap-4 md:grid-cols-[repeat(auto-fill,354px)] lg:grid-cols-3 lg:gap-[18px]">
+      {jobs.slice(0, 6).map((j, i) => (
+        <li key={j.slug} className={cx("flex", i > 2 && "hidden lg:flex")}><VacancyCard job={j} /></li>
+      ))}
+    </ul>
+  );
+}
+
+const mapClass = "h-[236px] w-auto! min-w-0 flex-1 shrink!";
+async function LiveMap() {
+  return <HomeMap jobs={(await safe(getNearJobs)) ?? []} className={mapClass} />;
+}
 
 export default function HomePage() {
+  const counts = safe(getCategoryCounts);
   return (
     <div className="flex flex-col gap-4 bg-white p-[18px] lg:gap-12 lg:px-[72px] lg:pt-8 lg:pb-14">
       <section className="flex flex-col gap-3.5 rounded-[18px] bg-warm p-[18px] lg:flex-row lg:items-center lg:gap-[34px] lg:rounded-3xl lg:p-[34px]">
@@ -47,7 +86,7 @@ export default function HomePage() {
                 <span aria-hidden className="hidden size-11 items-center justify-center rounded-[10px] bg-sky text-[16px]/[22px] font-bold text-blue lg:flex">{c.mark}</span>
                 <span className="text-[14px]/[20px] font-semibold lg:text-[15px]/[21px]">{c.name}</span>
                 <span className="text-[11px]/[15px] font-medium text-blue lg:hidden">Vakansiyalara bax →</span>
-                <span className="hidden text-[13px]/[18px] text-muted lg:block">{c.count} vakansiya</span>
+                <span className="hidden text-[13px]/[18px] text-muted lg:block"><Suspense fallback="…"><CategoryCount name={c.name} counts={counts} /></Suspense></span>
               </Link>
             </li>
           ))}
@@ -60,11 +99,7 @@ export default function HomePage() {
           <p className="hidden text-[14px]/[20px] text-muted lg:block">Məsafəyə görə sıralanmış iş elanları.</p>
           <ButtonLink href="/axtaris" variant="secondary" className="hidden w-[150px] lg:inline-flex">Hamısına bax</ButtonLink>
         </div>
-        <ul className="grid gap-4 md:grid-cols-[repeat(auto-fill,354px)] lg:grid-cols-3 lg:gap-[18px]">
-          {featuredJobs.map((j, i) => (
-            <li key={j.slug} className={cx("flex", i > 2 && "hidden lg:flex")}><VacancyCard job={j} /></li>
-          ))}
-        </ul>
+        <Suspense fallback={<Loading />}><Featured /></Suspense>
       </section>
 
       <section className="hidden items-center gap-7 rounded-[20px] bg-sky p-7 lg:flex">
@@ -73,7 +108,7 @@ export default function HomePage() {
           <p className="w-[475px] text-[16px]/[22px] text-muted">Məsafəni nəzərə al, yaxınlıqdakı iş yerlərini müqayisə et və gündəlik yoluna qənaət et.</p>
           <ButtonLink href="/xerite" className="w-[150px]">Xəritəni aç</ButtonLink>
         </div>
-        <HomeMap className="h-[236px] w-auto! min-w-0 flex-1 shrink!" />
+        <Suspense fallback={<Loading className={mapClass} />}><LiveMap /></Suspense>
       </section>
     </div>
   );

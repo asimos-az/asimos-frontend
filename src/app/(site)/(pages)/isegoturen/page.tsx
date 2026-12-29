@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GoogleButton } from "@/components/google-button";
 import { ButtonLink, Divider, OfficePhoto } from "@/components/ui";
 
 export const metadata: Metadata = { title: "İşəgötürən girişi" };
@@ -14,11 +15,7 @@ export default function EmployerLoginPage() {
       <section className="flex flex-col items-start gap-4 lg:w-[604px] lg:gap-[18px] lg:p-[72px] lg:pr-[78px]">
         <h1 className="font-display text-[27px]/[38px] font-bold lg:text-[34px]/[48px]">İşəgötürən girişi</h1>
         <p className="text-[14px]/[20px] text-muted lg:text-[15px]/[21px]">Şirkət hesabına Google ilə daxil ol.</p>
-        {/* TODO: Google OAuth qoşulanda bu keçid giriş axını ilə əvəz olunacaq. */}
-        <ButtonLink href="/qeydiyyat" variant="secondary" className="h-[52px]! w-full gap-2.5! lg:h-[54px]! lg:gap-3.5! lg:rounded-xl!">
-          <span aria-hidden className="text-[22px]/[31px] font-bold text-blue">G</span>
-          <span className="text-[14px]/[20px] lg:text-[15px]/[21px]">Google ilə davam et</span>
-        </ButtonLink>
+        <GoogleButton />
         <p className="hidden text-[13px]/[18px] text-muted lg:block">Google hesabını seçdikdən sonra profilini tamamla.</p>
         <p className="text-[12px]/[17px] text-muted lg:hidden">Davam etməklə istifadə şərtləri ilə razılaşırsan.</p>
         <div className="hidden w-full lg:block"><Divider /></div>

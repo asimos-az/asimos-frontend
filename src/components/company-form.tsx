@@ -17,13 +17,13 @@ export function Notice({ tone, title, children }: { tone: "ok" | "todo" | "error
   );
 }
 
-type Props = { values: CompanyValues; onChange: (key: string, value: string) => void; showErrors?: boolean; onSubmit: () => void; actions: ReactNode; className?: string };
+type Props = { values: CompanyValues; onChange: (key: string, value: string) => void; showErrors?: boolean; /** Serverin xana üzrə qeydləri. */ errors?: Record<string, string>; onSubmit: () => void; actions: ReactNode; className?: string };
 
-export function CompanyForm({ values, onChange, showErrors, onSubmit, actions, className }: Props) {
+export function CompanyForm({ values, onChange, showErrors, errors = {}, onSubmit, actions, className }: Props) {
   const group = (fields: CompanyField[]) => (
     <div className="grid gap-5 md:grid-cols-2 md:gap-x-4">
       {fields.map((f) => {
-        const error = showErrors && !isFilled(values, f.key) ? "Bu xana məcburidir" : undefined;
+        const error = showErrors && !isFilled(values, f.key) ? "Bu xana məcburidir" : errors[f.key];
         const common = { label: f.label, placeholder: f.placeholder, error, name: f.key, value: values[f.key] ?? "" };
         return f.options ? (
           <SelectField key={f.key} {...common} caret={false} options={f.options} onValue={(v) => onChange(f.key, v)} />

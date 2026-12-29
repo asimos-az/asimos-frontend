@@ -1,24 +1,39 @@
 import Link from "next/link";
-import { posts } from "@/lib/data";
+import { formatNumber } from "@/lib/format";
+import { jobStatusLabel, type OwnJob } from "@/lib/session";
 import { Status, Table } from "./panel-ui";
+import { ButtonLink } from "./ui";
 
-type Post = (typeof posts)[number];
+const editHref = (j: OwnJob) => (j.status === "closed" ? `/panel/vakansiyalar/yeni/onizleme?id=${j.id}` : `/panel/vakansiyalar/yeni?id=${j.id}`);
 
-export function PostTable({ items }: { items: Post[] }) {
+export function PostTable({ items }: { items: OwnJob[] }) {
   return (
     <Table
       head={["Vakansiya", "Status", "Müraciət", "Baxış", "Əməliyyat"]}
       columns="392fr 150fr 148fr 158fr 234fr"
-      rows={items.map((p) => ({
-        key: p.title,
+      rows={items.map((j) => ({
+        key: j.id,
         cells: [
-          <span key="t" className="font-semibold text-ink">{p.title}</span>,
-          <Status key="s" value={p.status} />,
-          p.applications,
-          p.views,
-          <Link key="a" href={p.status === "Bağlı" ? "/panel/vakansiyalar/yeni/onizleme" : "/panel/vakansiyalar/yeni"} className="font-semibold text-blue">{p.status === "Bağlı" ? "Bax" : "Redaktə"}</Link>,
+          <Link key="t" href={`/panel/vakansiyalar/yeni/onizleme?id=${j.id}`} className="truncate font-semibold text-ink hover:text-blue">{j.title}</Link>,
+          <Status key="s" value={jobStatusLabel[j.status]} />,
+          formatNumber(j.applications),
+          formatNumber(j.views),
+          <Link key="a" href={editHref(j)} aria-label={`${j.title} — ${j.status === "closed" ? "bax" : "redaktə et"}`} className="font-semibold text-blue">{j.status === "closed" ? "Bax" : "Redaktə"}</Link>,
         ],
       }))}
     />
+  );
+}
+
+export function PostCard({ job: j }: { job: OwnJob }) {
+  return (
+    <article className="flex flex-col items-start gap-2.5 rounded-[14px] border border-line bg-white p-4 lg:hidden">
+      <div className="flex w-full items-center justify-between gap-2">
+        <h2 className="min-w-0 font-display text-[17px]/[24px] font-bold break-words">{j.title}</h2>
+        <Status value={jobStatusLabel[j.status]} />
+      </div>
+      <p className="flex gap-[15px] text-[13px]/[18px] font-medium text-muted"><span>{formatNumber(j.applications)} müraciət</span><span>{formatNumber(j.views)} baxış</span></p>
+      <ButtonLink href={editHref(j)} variant="secondary" className="w-full">{j.status === "closed" ? "Elana bax" : "Redaktə et"}</ButtonLink>
+    </article>
   );
 }

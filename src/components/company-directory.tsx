@@ -1,17 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { companies } from "@/lib/data";
+import type { Company } from "@/lib/api";
 import { Button, ButtonLink, cx, Divider, Icon, Monogram } from "./ui";
 
-const sectors = [...new Set(companies.map((c) => c.sector))];
-
-export function CompanyDirectory() {
+export function CompanyDirectory({ companies }: { companies: Company[] }) {
+  const sectors = [...new Set(companies.map((c) => c.sector))];
   const [query, setQuery] = useState("");
   const [sector, setSector] = useState("");
   const q = query.trim().toLocaleLowerCase("az");
   const list = companies.filter((c) => (!sector || c.sector === sector) && `${c.name} ${c.sector}`.toLocaleLowerCase("az").includes(q));
-  const filtered = !!q || !!sector;
   return (
     <div className="flex flex-col gap-3.5 p-[18px] lg:gap-6 lg:px-[72px] lg:pt-[34px] lg:pb-[72px]">
       <h1 className="font-display text-[28px]/[39px] font-bold lg:text-[30px]/[42px]">Şirkətləri kəşf et</h1>
@@ -21,7 +19,7 @@ export function CompanyDirectory() {
         <Button type="submit" className="hidden w-[234px] lg:inline-flex">Axtar</Button>
       </form>
       <div className="flex items-center justify-between">
-        <h2 aria-live="polite" className="text-[16px]/[22px] font-semibold lg:font-display lg:text-[22px]/[31px] lg:font-bold">{filtered ? list.length : 159} şirkət</h2>
+        <h2 aria-live="polite" className="text-[16px]/[22px] font-semibold lg:font-display lg:text-[22px]/[31px] lg:font-bold">{list.length} şirkət</h2>
         <label className="relative flex h-[46px] w-[105px] items-center justify-center rounded-[10px] border border-line bg-white px-3 text-[14px] leading-none font-semibold focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue lg:w-[170px]">
           <span className="sr-only">Sahə üzrə süz</span>
           <select value={sector} onChange={(e) => setSector(e.target.value)} className="absolute inset-0 h-full w-full opacity-0">
@@ -34,8 +32,8 @@ export function CompanyDirectory() {
         </label>
       </div>
       <ul className="grid gap-3.5 md:grid-cols-[repeat(auto-fill,354px)] md:gap-x-4 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-6">
-        {list.map((c, i) => (
-          <li key={c.slug} className={cx("flex flex-col gap-3 rounded-[14px] border border-line bg-white p-4 lg:gap-3.5 lg:rounded-2xl lg:p-6", !filtered && i > 3 && "max-lg:hidden")}>
+        {list.map((c) => (
+          <li key={c.slug} className="flex flex-col gap-3 rounded-[14px] border border-line bg-white p-4 lg:gap-3.5 lg:rounded-2xl lg:p-6">
             <div className="flex items-center gap-3 lg:contents">
               <Monogram letter={c.letter} tone={c.tone} className="size-[54px] text-[24.3px]/[34px] lg:size-[66px] lg:text-[29.7px]/[42px]" />
               <div className="flex flex-col gap-1 lg:contents">
@@ -46,13 +44,13 @@ export function CompanyDirectory() {
             <p className="hidden text-[13px]/[18px] text-muted lg:block">{c.team}</p>
             <Divider />
             <div className="flex items-center justify-between">
-              <p className="text-[13px]/[18px] font-semibold text-blue">4 açıq vakansiya</p>
+              <p className="text-[13px]/[18px] font-semibold text-blue">{c.openJobs} açıq vakansiya</p>
               <ButtonLink href={`/sirketler/${c.slug}`} variant="secondary" className="w-[125px] lg:w-[140px]">Şirkətə bax</ButtonLink>
             </div>
           </li>
         ))}
       </ul>
-      {list.length === 0 && <p className="text-[14px]/[20px] text-muted">Axtarışa uyğun şirkət tapılmadı.</p>}
+      {list.length === 0 && <p className="text-[14px]/[20px] text-muted">{companies.length ? "Axtarışa uyğun şirkət tapılmadı." : "Hələ qeydiyyatdan keçən şirkət yoxdur."}</p>}
     </div>
   );
 }

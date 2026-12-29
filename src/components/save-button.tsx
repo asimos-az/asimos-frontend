@@ -5,7 +5,7 @@ import { Button, cx, Icon } from "./ui";
 
 /** plain: kart ikonu · box: AI nəticə kartı (40×40, Default/Saved) · text: detallar səhifəsi */
 export function SaveButton({ slug, title, kind = "plain", size = 22, sample }: { slug: string; title: string; kind?: "plain" | "box" | "text"; size?: number; sample?: boolean }) {
-  const { saved, toggle } = useSavedJobs({ sample });
+  const { saved, toggle } = useSavedJobs();
   // Saxlanılanlar səhifəsində ikon dizayndakı kimi kontur qalır.
   const on = saved.includes(slug);
   const label = on ? `${title} — saxlanılanlardan çıxar` : `${title} — saxla`;

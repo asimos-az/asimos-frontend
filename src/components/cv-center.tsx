@@ -1,5 +1,5 @@
 import { countEvidence, cvVacancies, findCandidate, type Candidate } from "@/lib/data";
-import { CvLead, CvMetrics, CvNotice, CvTitle, EvidenceBadge } from "./cv-ui";
+import { CvLead, CvMetrics, CvNotice, CvSample, CvTitle, EvidenceBadge } from "./cv-ui";
 import { PanelPage } from "./panel-ui";
 import { ButtonLink } from "./ui";
 
@@ -11,6 +11,7 @@ export function CvCenter({ slug }: { slug: string }) {
     <PanelPage tight>
       <CvTitle>CV analiz mərkəzi</CvTitle>
       <CvLead>Daxil olan CV-ləri vakansiyanın işə aid tələbləri ilə müqayisə edin.</CvLead>
+      <CvSample />
       <section className="flex flex-col items-start gap-2 rounded-xl border border-line bg-white p-4">
         <p className="text-[11px]/[15px] font-semibold text-muted">VAKANSİYA</p>
         <h2 className="font-display text-[20px]/[28px] font-bold">{vacancy.title}</h2>

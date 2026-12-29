@@ -2,7 +2,8 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { findJob, type Job } from "@/lib/data";
+import { errorText, searchJobs, type Filters, type SearchResult } from "@/lib/api";
+import { formatNumber } from "@/lib/format";
 import { Button, ButtonLink, cx, Icon } from "./ui";
 import { ChatVacancyCard } from "./vacancy-card";
 
@@ -13,18 +14,19 @@ const EX = {
   narrow: "Yalnız Yasamalda hibrid işləri göstər.",
 };
 
-type View = "new" | "searching" | "results" | "refined" | "empty" | "ask";
-type State = { view: View; query: string; first: string };
-const START: State = { view: "new", query: "", first: "" };
+type Snapshot = { query: string; history: string[]; result: SearchResult };
+type State = { query: string; history: string[]; result?: SearchResult; error?: string; prev?: Snapshot };
+const START: State = { query: "", history: [] };
 
-/** Demo cavab məntiqi: dizayndakı ssenariləri təkrarlayır. TODO: real AI axtarış API-si ilə əvəz et. */
-function answer(query: string, first: string): View {
-  const q = query.toLocaleLowerCase("az");
-  const pay = Number(/(\d[\d\s]*\d)/.exec(q)?.[1].replace(/\s/g, "") ?? 0);
-  if (pay > 3000) return "empty";
-  if (first && /yasamal|hibrid/.test(q)) return "refined";
-  if (/front|react|developer|proqram|it və texnologiya/.test(q)) return "results";
-  return "ask";
+/** Serverin nəzərə aldığı şərtlər, istifadəçiyə göstərmək üçün. */
+function describe(f: Filters) {
+  return [
+    f.words.length ? f.words.join(", ") : f.category,
+    f.district ? `${f.district} rayonu` : f.city,
+    f.mode && `${f.mode.toLocaleLowerCase("az")} iş rejimi`,
+    f.minSalary && `maaş ${formatNumber(f.minSalary)} ₼-dan`,
+    f.noExperience && "təcrübəsiz",
+  ].filter(Boolean).join(" · ");
 }
 
 /** URL-dəki ?q= sorğusu ilə başlayır; hər yeni sorğu üçün söhbət sıfırdan qurulur. */
@@ -34,23 +36,35 @@ export function AiChat() {
 }
 
 export function Conversation({ initial = "" }: { initial?: string }) {
-  const [state, setState] = useState<State>(initial ? { view: "searching", query: initial, first: "" } : START);
+  const [state, setState] = useState<State>({ ...START, query: initial });
   const [draft, setDraft] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
-  const { view, query, first } = state;
+  const { query, history, result, error, prev } = state;
+  const view = !query ? "new" : error ? "error" : !result ? "searching" : result.kind === "results" && prev ? "refined" : result.kind;
+  const items = result?.items ?? [];
+  const criteria = result ? describe(result.filters) : "";
   const searching = view === "searching";
 
   useEffect(() => {
     if (!searching) return;
-    const t = setTimeout(() => setState((s) => ({ ...s, view: answer(s.query, s.first) })), 1400);
-    return () => clearTimeout(t);
-  }, [searching, query]);
+    const stop = new AbortController();
+    searchJobs(query, history, stop.signal).then(
+      (r) => setState((s) => ({ ...s, result: r })),
+      (e) => { if (!stop.signal.aborted) setState((s) => ({ ...s, error: errorText(e) })); },
+    );
+    return () => stop.abort();
+  }, [searching, query, history]);
 
   const ask = (text: string) => {
     const value = text.trim();
     if (!value || searching) return;
     setDraft("");
-    setState((s) => ({ view: "searching", query: value, first: s.view === "results" ? s.query : s.first }));
+    setState((s) => ({
+      query: value,
+      // Xəta verən sorğu söhbətin şərtlərinə qatılmır.
+      history: s.query && s.result ? [...s.history, s.query] : s.history,
+      prev: s.result?.items.length ? { query: s.query, history: s.history, result: s.result } : s.prev,
+    }));
     scroller.current?.scrollTo({ top: 0 });
   };
   const reset = () => {
@@ -64,7 +78,6 @@ export function Conversation({ initial = "" }: { initial?: string }) {
   };
 
   const pad = "px-[18px] lg:px-[max(18px,calc((100%-982px)/2))]";
-  const jobs = [findJob("frontend-developer"), findJob("react-developer")].filter((j): j is Job => !!j);
 
   return (
     <main className="flex h-[calc(100dvh-144px)] flex-col lg:h-[calc(100dvh-82px)]">
@@ -91,11 +104,11 @@ export function Conversation({ initial = "" }: { initial?: string }) {
           </>
         )}
 
-        {view === "refined" && (
+        {view === "refined" && prev && (
           <>
-            <UserMessage>{first}</UserMessage>
-            <Reply>2 uyğun vakansiya tapılmışdı.</Reply>
-            <Button size="sm" variant="chat" className="h-10 w-full self-start md:w-[250px]" onClick={() => setState({ view: "results", query: first, first: "" })}>Əvvəlki 2 nəticəyə bax</Button>
+            <UserMessage>{prev.query}</UserMessage>
+            <Reply>{`${prev.result.items.length} uyğun vakansiya tapılmışdı.`}</Reply>
+            <Button size="sm" variant="chat" className="h-10 w-full self-start md:w-[250px]" onClick={() => setState({ ...prev })}>{`Əvvəlki ${prev.result.items.length} nəticəyə bax`}</Button>
           </>
         )}
 
@@ -114,8 +127,8 @@ export function Conversation({ initial = "" }: { initial?: string }) {
 
         {view === "results" && (
           <>
-            <Reply>Bakıda tələblərinə uyğun 2 frontend vakansiyası tapdım. Maaş aralıqları 2 000 ₼-dan başlayır. Ən yaxın elanı əvvəl göstərirəm.</Reply>
-            <div className="grid gap-2.5 md:grid-cols-2 md:gap-3">{jobs.map((j) => <ChatVacancyCard key={j.slug} job={j} />)}</div>
+            <Reply>{`Tələblərinə uyğun ${items.length} vakansiya tapdım. Ən yeni elanı əvvəl göstərirəm.`}</Reply>
+            <div className="grid gap-2.5 md:grid-cols-2 md:gap-3">{items.map((j) => <ChatVacancyCard key={j.slug} job={j} why={criteria && `Uyğundur: ${criteria}`} />)}</div>
             <ButtonLink href="/xerite" size="sm" variant="chat" className="h-11 w-full md:w-[154px]">Xəritəyə keç</ButtonLink>
             <p className="text-[13px]/[19px] text-muted">Nəticələri daraltmaq üçün belə də yaza bilərsən:</p>
             <Example onClick={ask}>{EX.narrow}</Example>
@@ -125,8 +138,8 @@ export function Conversation({ initial = "" }: { initial?: string }) {
 
         {view === "refined" && (
           <>
-            <Reply>Axtarışı Yasamal rayonu və hibrid iş rejiminə uyğun daraltdım. İndi yalnız bir vakansiya qalır.</Reply>
-            <ChatVacancyCard job={jobs[0]} />
+            <Reply>{`Axtarışı dəqiqləşdirdim: ${criteria}. İndi ${items.length} vakansiya uyğundur.`}</Reply>
+            <div className="grid gap-2.5 md:grid-cols-2 md:gap-3">{items.map((j) => <ChatVacancyCard key={j.slug} job={j} why={criteria && `Uyğundur: ${criteria}`} />)}</div>
             <Example onClick={ask}>{EX.high}</Example>
           </>
         )}
@@ -136,10 +149,19 @@ export function Conversation({ initial = "" }: { initial?: string }) {
             <Reply>Bu tələblərə tam uyğun vakansiya tapa bilmədim. Maaş aralığını genişləndirə və ya yaxın rayonları da axtarışa əlavə edə bilərik.</Reply>
             <section className="flex flex-col gap-2 rounded-[14px] border border-line bg-white p-[18px]">
               <h2 className="font-display text-[19px]/[28px] font-bold">Uyğun vakansiya yoxdur</h2>
-              <p className="text-[14px]/[20px] text-muted">Mövcud nəticələr arasında minimum 4 000 ₼ maaşı təsdiqlənən frontend elanı yoxdur.</p>
-              <Button size="sm" className="h-11" onClick={() => ask(EX.frontend)}>2 000 ₼-dan başlayan işlər</Button>
+              <p className="text-[14px]/[20px] text-muted">{criteria ? `Nəzərə alınan şərtlər: ${criteria}.` : "Mövcud elanlar arasında uyğun gələn yoxdur."}</p>
+              {(result?.filters.minSalary ?? 0) > 2000
+                ? <Button size="sm" className="h-11" onClick={() => ask("Maaş minimum 2 000 ₼ olsun")}>2 000 ₼-dan başlayan işlər</Button>
+                : <ButtonLink href="/xerite" size="sm" className="h-11">Bütün elanlara xəritədə bax</ButtonLink>}
             </section>
             <Example onClick={reset}>Yeni axtarış başlat</Example>
+          </>
+        )}
+
+        {view === "error" && (
+          <>
+            <Reply>{error}</Reply>
+            <Example onClick={() => setState((s) => ({ ...s, error: undefined }))}>Yenidən yoxla</Example>
           </>
         )}
 

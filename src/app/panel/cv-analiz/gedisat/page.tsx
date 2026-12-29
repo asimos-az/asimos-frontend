@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CvLead, CvTitle } from "@/components/cv-ui";
+import { CvLead, CvSample, CvTitle } from "@/components/cv-ui";
 import { PanelPage } from "@/components/panel-ui";
 import { ButtonLink } from "@/components/ui";
 
@@ -10,6 +10,7 @@ export default function CvProgressPage() {
     <PanelPage tight>
       <CvTitle>CV-lər analiz olunur</CvTitle>
       <CvLead>Frontend Developer · Nexa Studio</CvLead>
+      <CvSample />
       <section className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6 text-[13px]/[18px]">
         <h2 className="font-display text-[22px]/[31px] font-bold text-navy">CV-lər vakansiya tələbləri ilə müqayisə edilir</h2>
         <p className="text-[15px]/[21px] font-semibold text-blue">2 / 3 sənəd oxunub</p>

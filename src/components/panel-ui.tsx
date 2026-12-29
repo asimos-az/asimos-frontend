@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Candidate, PostStatus } from "@/lib/data";
+import type { applicationStatusLabel, jobStatusLabel } from "@/lib/session";
 import { ButtonLink, cx } from "./ui";
 
 /** Panel səhifələrinin ümumi boşluqları. CV analiz səhifələrində desktop aralığı 20px-dir. */
@@ -29,16 +29,18 @@ export function Kpi({ label, value, note }: { label: string; value: string; note
   );
 }
 
-const statusTone: Record<PostStatus | Candidate["status"], string> = {
+type StatusLabel = (typeof jobStatusLabel)[keyof typeof jobStatusLabel] | (typeof applicationStatusLabel)[keyof typeof applicationStatusLabel];
+const statusTone: Record<StatusLabel, string> = {
   Aktiv: "bg-sky text-blue",
   Yeni: "bg-sky text-blue",
   Gözləmədə: "bg-peach text-orange",
   Bağlı: "bg-gray text-muted",
   Baxıldı: "bg-gray text-muted lg:text-blue",
   Müsahibə: "bg-gray text-muted lg:text-blue",
+  "Uyğun deyil": "bg-danger-soft text-danger",
 };
 
-export function Status({ value }: { value: PostStatus | Candidate["status"] }) {
+export function Status({ value }: { value: StatusLabel }) {
   return <span className={cx("inline-flex h-[27px] items-center rounded-full px-[9px] text-[11px]/[15px] font-medium whitespace-nowrap lg:h-[29px] lg:px-2.5 lg:text-[12px]/[17px]", statusTone[value])}>{value}</span>;
 }
 
@@ -52,7 +54,7 @@ export function Table({ head, columns, rows }: { head: string[]; columns: string
       </div>
       {rows.map((r) => (
         <div role="row" key={r.key} className={cx(grid, "h-[77px] border-t border-line text-[14px]/[20px] text-muted")} style={{ gridTemplateColumns: columns }}>
-          {r.cells.map((c, i) => <div role="cell" key={head[i]} className="flex min-w-0 pr-2">{c}</div>)}
+          {r.cells.map((c, i) => <div role="cell" key={head[i]} className="flex min-w-0 pr-2 *:min-w-0">{c}</div>)}
         </div>
       ))}
     </div>

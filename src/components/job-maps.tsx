@@ -2,27 +2,28 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { jobs, type Job } from "@/lib/data";
-import { BAKU, distanceKm, formatKm, jobPoints, type LngLat } from "@/lib/geo";
+import type { Job } from "@/lib/api";
+import { BAKU, distanceKm, formatKm, type LngLat } from "@/lib/geo";
 import { CityMap, type MapPoint } from "./city-map";
 import { ButtonLink, cx } from "./ui";
 import { VacancyCard } from "./vacancy-card";
 
-const toPoint = (j: Job): MapPoint[] => (jobPoints[j.slug] ? [{ id: j.slug, label: `${j.title}, ${j.company}`, at: jobPoints[j.slug] }] : []);
-const allPoints = jobs.flatMap(toPoint);
+const toPoint = (j: Job): MapPoint[] => (j.at ? [{ id: j.slug, label: `${j.title}, ${j.company}`, at: j.at }] : []);
 
 /** Ana səhifədəki xəritə: nişana klik elanı açır. */
-export function HomeMap({ className }: { className: string }) {
+export function HomeMap({ jobs, className }: { jobs: Job[]; className: string }) {
   const router = useRouter();
-  return <CityMap className={className} points={allPoints} fit={{ top: 32, right: 80, bottom: 32, left: 40 }} onSelect={(id) => router.push(`/vakansiyalar/${id}`)} />;
+  const points = useMemo(() => jobs.flatMap(toPoint), [jobs]);
+  return <CityMap className={className} points={points} fit={{ top: 32, right: 80, bottom: 32, left: 40 }} onSelect={(id) => router.push(`/vakansiyalar/${id}`)} />;
 }
 
-export function JobMap({ slug, className }: { slug: string; className: string }) {
-  const points = useMemo(() => allPoints.filter((p) => p.id === slug), [slug]);
-  return <CityMap className={className} points={points} selected={slug} center={points[0]?.at} zoom={14} />;
+export function JobMap({ job, className }: { job: Job; className: string }) {
+  const points = useMemo(() => toPoint(job), [job]);
+  return <CityMap className={className} points={points} selected={job.slug} center={points[0]?.at} zoom={14} />;
 }
 
-export function NearbyJobs() {
+export function NearbyJobs({ jobs }: { jobs: Job[] }) {
+  const points = useMemo(() => jobs.flatMap(toPoint), [jobs]);
   const [user, setUser] = useState<LngLat | null>(null);
   const [denied, setDenied] = useState(false);
   // Desktopda aşağı hissəni seçilmiş elan kartı tutur.
@@ -47,25 +48,24 @@ export function NearbyJobs() {
   const near = useMemo(
     () =>
       jobs
-        .filter((j) => jobPoints[j.slug])
-        .map((job) => ({ job, km: distanceKm(user ?? BAKU, jobPoints[job.slug]) }))
+        .flatMap((job) => (job.at ? [{ job, km: distanceKm(user ?? BAKU, job.at) }] : []))
         .sort((a, b) => a.km - b.km)
         .map(({ job, km }) => ({ ...job, distance: formatKm(km) })),
-    [user],
+    [jobs, user],
   );
-  const selected = near.find((j) => j.slug === picked) ?? near[0];
-  const list = [selected, ...near.filter((j) => j !== selected)].slice(0, 3);
+  const selected = near.find((j) => j.slug === picked) ?? near.at(0);
+  const list = selected ? [selected, ...near.filter((j) => j !== selected)].slice(0, 3) : [];
 
   return (
     <div className="flex flex-col gap-4 lg:flex-row-reverse lg:items-start lg:gap-5">
-      <CityMap className="h-[420px] lg:h-[794px] lg:w-auto! lg:min-w-0 lg:flex-1 lg:shrink!" points={allPoints} selected={selected.slug} onSelect={setPicked} user={user} onLocate={locate} fit={fit} wheelZoom>
-        <section aria-label="Seçilmiş vakansiya" aria-live="polite" className="absolute bottom-[60px] left-20 z-20 hidden w-[300px] flex-col items-start gap-2.5 rounded-[14px] bg-white p-[18px] lg:flex">
+      <CityMap className="h-[420px] lg:h-[794px] lg:w-auto! lg:min-w-0 lg:flex-1 lg:shrink!" points={points} selected={selected?.slug} onSelect={setPicked} user={user} onLocate={locate} fit={fit} wheelZoom>
+        {selected && <section aria-label="Seçilmiş vakansiya" aria-live="polite" className="absolute bottom-[60px] left-20 z-20 hidden w-[300px] flex-col items-start gap-2.5 rounded-[14px] bg-white p-[18px] lg:flex">
           <p className="text-[13px]/[18px] font-medium text-muted">{selected.company}</p>
           <h2 className="font-display text-[18px]/[25px] font-bold">{selected.title}</h2>
           <p className="text-[16px]/[22px] font-bold text-blue">{selected.salary}</p>
           <p className="text-[12px]/[17px] text-muted">{`${selected.place.split(",")[0]} · ${selected.distance}`}</p>
           <ButtonLink href={`/vakansiyalar/${selected.slug}`} className="w-full">Elana bax</ButtonLink>
-        </section>
+        </section>}
       </CityMap>
       <section aria-label="Yaxın vakansiyalar" className="flex flex-col gap-4 lg:w-[420px] lg:shrink-0 lg:gap-3">
         <div className="flex items-center justify-between">
@@ -76,7 +76,9 @@ export function NearbyJobs() {
         {list.map((j, i) => (
           <div key={j.slug} className={cx("flex md:w-[354px] lg:w-full", i > 0 && "hidden lg:flex")}><VacancyCard job={j} /></div>
         ))}
-        <ButtonLink href={`/vakansiyalar/${selected.slug}`} className="w-full lg:hidden">Elana bax</ButtonLink>
+        {selected
+          ? <ButtonLink href={`/vakansiyalar/${selected.slug}`} className="w-full lg:hidden">Elana bax</ButtonLink>
+          : <p className="rounded-2xl border border-line bg-white p-5 text-[14px]/[20px] text-muted">Hələ aktiv elan yoxdur. Yeni elanlar burada görünəcək.</p>}
       </section>
     </div>
   );

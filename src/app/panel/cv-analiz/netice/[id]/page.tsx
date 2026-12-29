@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CvLead, CvMetrics, CvNotice, CvTitle, EvidenceBadge } from "@/components/cv-ui";
+import { CvLead, CvMetrics, CvNotice, CvSample, CvTitle, EvidenceBadge } from "@/components/cv-ui";
 import { PanelPage } from "@/components/panel-ui";
 import { ButtonLink } from "@/components/ui";
 import { candidates, countEvidence, findCandidate } from "@/lib/data";
@@ -24,6 +24,7 @@ export default async function CvResultPage({ params }: PageProps<"/panel/cv-anal
       <ButtonLink href={back} variant="secondary" className="w-full self-start md:w-[235px]">← Analiz mərkəzinə qayıt</ButtonLink>
       <CvTitle>CV analiz nəticəsi</CvTitle>
       <CvLead>{c.role} · Nexa Studio</CvLead>
+      <CvSample />
       <section className="flex flex-col gap-2 rounded-xl border border-line bg-white p-4">
         <h2 className="font-display text-[23px]/[32px] font-bold text-navy">{c.name}</h2>
         <p className="text-[13px]/[18px] text-muted">{c.file} · Nümunə CV</p>
