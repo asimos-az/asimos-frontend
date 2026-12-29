@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { PanelPage } from "@/components/panel-ui";
+import { PostDetailsForm } from "@/components/post-forms";
+import { PostSteps } from "@/components/post-steps";
+import { ButtonLink, PageTitle } from "@/components/ui";
+
+export const metadata: Metadata = { title: "Yeni vakansiya" };
+
+export default function NewPostPage() {
+  return (
+    <PanelPage>
+      <div className="flex items-center justify-between">
+        <PageTitle><span className="lg:hidden">Yeni vakansiya</span><span className="hidden lg:inline">Yeni vakansiya yerləşdir</span></PageTitle>
+        <p className="hidden text-[14px]/[20px] text-muted lg:block">Məlumatları əlavə et və elanı yayımla.</p>
+        <ButtonLink href="/panel/vakansiyalar" variant="secondary" className="hidden w-[158px] lg:inline-flex">Qaralama saxla</ButtonLink>
+      </div>
+      <PostSteps current={1} />
+      <PostDetailsForm />
+    </PanelPage>
+  );
+}
