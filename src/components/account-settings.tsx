@@ -4,7 +4,7 @@ import { useState } from "react";
 import { errorText } from "@/lib/api";
 import { me, type OwnCompany } from "@/lib/session";
 import { TextField } from "./form";
-import { usePanel } from "./panel-context";
+import { ProfileNeeded, usePanel } from "./panel-context";
 import { Button, cx, Divider } from "./ui";
 
 const options = [
@@ -13,7 +13,12 @@ const options = [
 ];
 
 export function AccountSettings() {
-  const { company, email, setCompany } = usePanel();
+  const { company } = usePanel();
+  return company ? <SettingsForm company={company} /> : <ProfileNeeded />;
+}
+
+function SettingsForm({ company }: { company: OwnCompany }) {
+  const { email, setCompany } = usePanel();
   const [on, setOn] = useState<Record<string, boolean>>({ application: company.notifyApplications, post: company.notifyPosts });
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);

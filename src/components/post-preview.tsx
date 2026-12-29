@@ -18,7 +18,7 @@ export function PostPreview() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   if (error) return <LoadError message={error} onRetry={reload} />;
-  if (!job) return <Loading />;
+  if (!job || !company) return <Loading />;
 
   const setStatus = async (status: JobStatus) => {
     setBusy(true);

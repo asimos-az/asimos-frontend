@@ -2,6 +2,7 @@
 
 import { formatAgo, formatNumber } from "@/lib/format";
 import { getOwnJobs, me, useLoad, type Dashboard as Data } from "@/lib/session";
+import { CompanyProfile } from "./company-profile";
 import { LoadError, Loading } from "./load-state";
 import { usePanel } from "./panel-context";
 import { CvEntry, Kpi, PanelPage } from "./panel-ui";
@@ -10,8 +11,13 @@ import { ButtonLink, Chip, Divider } from "./ui";
 
 const days = ["B.", "B.e.", "Ç.a.", "Ç.", "C.a.", "C.", "Ş."];
 
+/** Yeni hesabda kabinet şirkət məlumatları forması ilə açılır, saxlanan kimi icmal görünür. */
 export function Dashboard() {
   const { company } = usePanel();
+  return company ? <Overview name={company.name} /> : <CompanyProfile />;
+}
+
+function Overview({ name }: { name: string }) {
   const { data, error, reload } = useLoad("dashboard", async () => {
     const [stats, jobs] = await Promise.all([me<Data>("/dashboard"), getOwnJobs()]);
     return { ...stats, jobs };
@@ -22,7 +28,7 @@ export function Dashboard() {
     <PanelPage>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-display text-[25px]/[35px] font-bold break-words lg:text-[30px]/[42px]">Salam, {company.name}!</h1>
+          <h1 className="font-display text-[25px]/[35px] font-bold break-words lg:text-[30px]/[42px]">Salam, {name}!</h1>
           <p className="hidden text-[14px]/[20px] text-muted lg:block">Komandana yeni istedadlar tapmağa başla.</p>
         </div>
         <ButtonLink href="/panel/vakansiyalar/yeni" className="w-full lg:w-[205px]">+ Vakansiya yerləşdir</ButtonLink>

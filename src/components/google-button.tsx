@@ -14,7 +14,7 @@ export function GoogleButton() {
     setBusy(true);
     setError("");
     try {
-      if (await getSession()) router.push("/qeydiyyat");
+      if (await getSession()) router.push("/panel");
       else await signInWithGoogle();
     } catch (e) {
       setError(errorText(e));

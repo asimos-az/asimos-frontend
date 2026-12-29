@@ -4,6 +4,7 @@ import { useState } from "react";
 import { getOwnJobs, jobStatusLabel, useLoad } from "@/lib/session";
 import { SearchField } from "./company-directory";
 import { LoadError, Loading } from "./load-state";
+import { ProfileNeeded, usePanel } from "./panel-context";
 import { PanelPage } from "./panel-ui";
 import { PostCard, PostTable } from "./post-list";
 import { ButtonLink, Chip, PageTitle } from "./ui";
@@ -12,7 +13,8 @@ type Filter = (typeof jobStatusLabel)[keyof typeof jobStatusLabel] | "Hamısı";
 const filters: Filter[] = ["Hamısı", "Aktiv", "Gözləmədə", "Bağlı"];
 
 export function PostManager() {
-  const { data: posts, error, reload } = useLoad("posts", getOwnJobs);
+  const { company } = usePanel();
+  const { data: posts, error, reload } = useLoad(company ? "posts" : "posts:none", async () => (company ? getOwnJobs() : []));
   const [filter, setFilter] = useState<Filter>("Hamısı");
   const [query, setQuery] = useState("");
   const q = query.trim().toLocaleLowerCase("az");
@@ -24,6 +26,7 @@ export function PostManager() {
         <p className="text-[13px]/[18px] text-muted lg:hidden">Elanların statusunu və müraciətləri idarə et.</p>
         <ButtonLink href="/panel/vakansiyalar/yeni" className="w-full lg:w-[190px]">+ Yeni vakansiya</ButtonLink>
       </div>
+      <ProfileNeeded />
       <div role="group" aria-label="Status" className="flex gap-1.5 lg:gap-2.5">
         {filters.map((f) => (
           <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="rounded-full">
@@ -39,7 +42,7 @@ export function PostManager() {
         <>
           {list.length > 0 && <PostTable items={list} />}
           {list.map((p) => <PostCard key={p.id} job={p} />)}
-          {!posts.length && <p className="text-[14px]/[20px] text-muted">Hələ vakansiya yoxdur. İlk elanını yerləşdir.</p>}
+          {company && !posts.length && <p className="text-[14px]/[20px] text-muted">Hələ vakansiya yoxdur. İlk elanını yerləşdir.</p>}
           <p aria-live="polite" className="hidden text-[13px]/[18px] text-muted lg:block">{list.length} nəticə göstərilir</p>
         </>
       )}

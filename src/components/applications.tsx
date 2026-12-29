@@ -6,6 +6,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { applicationStatusLabel, getApplications, useLoad, type Application } from "@/lib/session";
 import { SearchField } from "./company-directory";
 import { LoadError, Loading } from "./load-state";
+import { ProfileNeeded, usePanel } from "./panel-context";
 import { CvEntry, Kpi, PanelPage, Status, Table } from "./panel-ui";
 import { FilterSelect } from "./post-manager";
 import { Button, ButtonLink, PageTitle } from "./ui";
@@ -25,7 +26,8 @@ function exportCsv(list: Row[]) {
 }
 
 export function Applications() {
-  const { data, error, reload } = useLoad("applications", getApplications);
+  const { company } = usePanel();
+  const { data, error, reload } = useLoad(company ? "applications" : "applications:none", async () => (company ? getApplications() : { items: [], total: 0 }));
   const candidates = (data?.items ?? []).map(toRow);
   const unique = (key: "role" | "status") => [...new Set(candidates.map((c) => c[key]))];
   const count = (status: string) => formatNumber(candidates.filter((c) => c.status === status).length);
@@ -42,6 +44,7 @@ export function Applications() {
         <p className="hidden text-[14px]/[20px] text-muted lg:block">Namizədləri nəzərdən keçir və statusunu idarə et.</p>
         <Button variant="secondary" className="hidden w-[130px] lg:inline-flex" onClick={() => exportCsv(list)}>İxrac et</Button>
       </div>
+      <ProfileNeeded />
       <CvEntry title="CV-ləri təhlil edin" text="Hər tələb üzrə sübutları və çatışmayan məlumatı görün." href="/panel/cv-analiz" action="CV analiz mərkəzi" />
       <p className="text-[13px]/[18px] text-muted lg:hidden">Namizədləri nəzərdən keçir.</p>
       <div className="hidden grid-cols-4 gap-4 lg:grid">
