@@ -4,6 +4,9 @@ import { PanelPage } from "@/components/panel-ui";
 import { ButtonLink } from "@/components/ui";
 import { cvVacancies } from "@/lib/data";
 
+/** Panel məzmunu yalnız brauzerdə, giriş yoxlanandan sonra çəkilir. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Vakansiya seç" };
 
 export default function CvVacanciesPage() {

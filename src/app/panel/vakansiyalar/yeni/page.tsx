@@ -6,6 +6,9 @@ import { PostDetailsForm } from "@/components/post-forms";
 import { PostSteps } from "@/components/post-steps";
 import { Button, PageTitle } from "@/components/ui";
 
+/** Panel məzmunu yalnız brauzerdə, giriş yoxlanandan sonra çəkilir. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Yeni vakansiya" };
 
 export default function NewPostPage() {

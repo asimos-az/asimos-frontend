@@ -6,6 +6,9 @@ import { PostPlaceForm } from "@/components/post-forms";
 import { PostSteps } from "@/components/post-steps";
 import { PageTitle } from "@/components/ui";
 
+/** Panel məzmunu yalnız brauzerdə, giriş yoxlanandan sonra çəkilir. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Tələblər və iş ünvanı" };
 
 export default function PostPlacePage() {

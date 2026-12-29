@@ -6,6 +6,9 @@ import { PostPreview } from "@/components/post-preview";
 import { PostSteps } from "@/components/post-steps";
 import { PageTitle } from "@/components/ui";
 
+/** Panel məzmunu yalnız brauzerdə, giriş yoxlanandan sonra çəkilir. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Vakansiyanı yoxla və yayımla" };
 
 export default function PostPreviewPage() {

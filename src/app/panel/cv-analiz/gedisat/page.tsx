@@ -3,6 +3,9 @@ import { CvLead, CvSample, CvTitle } from "@/components/cv-ui";
 import { PanelPage } from "@/components/panel-ui";
 import { ButtonLink } from "@/components/ui";
 
+/** Panel məzmunu yalnız brauzerdə, giriş yoxlanandan sonra çəkilir. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "CV-lər analiz olunur" };
 
 export default function CvProgressPage() {

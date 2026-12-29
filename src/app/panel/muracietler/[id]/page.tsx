@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { CandidateView } from "@/components/candidate-profile";
 import { Loading } from "@/components/load-state";
 
+/** Panel məzmunu yalnız brauzerdə, giriş yoxlanandan sonra çəkilir. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Namizəd detalları" };
 
 export default function CandidatePage() {

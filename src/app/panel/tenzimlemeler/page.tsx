@@ -3,6 +3,9 @@ import { AccountSettings } from "@/components/account-settings";
 import { PanelPage } from "@/components/panel-ui";
 import { PageTitle } from "@/components/ui";
 
+/** Panel məzmunu yalnız brauzerdə, giriş yoxlanandan sonra çəkilir. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Hesab tənzimləmələri" };
 
 export default function SettingsPage() {

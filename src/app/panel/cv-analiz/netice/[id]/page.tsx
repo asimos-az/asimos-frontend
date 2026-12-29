@@ -5,6 +5,9 @@ import { PanelPage } from "@/components/panel-ui";
 import { ButtonLink } from "@/components/ui";
 import { candidates, countEvidence, findCandidate } from "@/lib/data";
 
+/** Panel məzmunu yalnız brauzerdə, giriş yoxlanandan sonra çəkilir. */
+export const instant = false;
+
 const labels = { match: "✓ CV-də təsdiqlənib", gap: "! Tələblə fərq var", unknown: "— Məlumat yoxdur" };
 
 export const generateStaticParams = () => candidates.filter((c) => c.analysis).map(({ id }) => ({ id }));
